@@ -1,0 +1,42 @@
+; NPT production (box volume change)
+integrator              = md                   ; Leap-frog integrator
+dt                      = 0.002                ; 2 fs
+nsteps                  = 50000000             ; 2 * 50000000 = 100 ns
+nstxout_compressed      = 5000                 ; Save coordinates every 5000 steps (10.0 ps)
+compressed_x_precision  = 5000                 ; XTC positions are accurate to 0.005 nm
+nstxout                 = 50000                ; Save coordinates every 50000 steps (100.0 ps)
+nstvout                 = 50000                ; Save velocities every 50000 steps (100.0 ps)
+nstfout                 = 50000                ; Save forces every 50000 steps (100.0 ps)
+nstcalcenergy           = 100                  ; Calculate the energies every 100 steps
+nstenergy               = 5000                 ; Save energies every 10 ps
+nstlog                  = 5000                 ; Update log file every 10 ps
+;
+cutoff-scheme           = Verlet               ; Buffered neighbor searching
+nstlist                 = 20                   ; 20 fs, largely irrelevant with Verlet
+vdwtype                 = Cut-off              ; Plain cut-off with pair list radius rlist and VdW cut-off rvdw, where rlist >= rvdw
+vdw-modifier            = Force-switch         ; Smoothly switches the forces to zero between rvdw-switch and rvdw
+rvdw_switch             = 1.0                  ; Where to start switching the LJ force and possibly the potential, only relevant when force or potential switching is used
+rvdw                    = 1.2                  ; Short-range Van der Waals cutoff (in nm)
+rlist                   = 1.2                  ; Cut-off distance for the short-range neighbor list (in nm)
+rcoulomb                = 1.2                  ; Short-range electrostatic cutoff (in nm)
+coulombtype             = pme                  ; Particle Mesh Ewald for long-range electrostatics
+;
+tcoupl                  = Nose-Hoover          ; Thermostat
+tc_grps                 = Protein Non-Protein  ; Two coupling groups - more accurate
+tau_t                   = 1.0 1.0              ; Time constant, in ps
+ref_t                   = 300 300              ; Reference temperature, one for each group, in K
+;
+pcoupl                  = Parrinello-Rahman    ; Pressure coupling on in NPT
+pcoupltype              = isotropic            ; Uniform scaling of box vectors
+tau_p                   = 5.0                  ; Time constant, in ps
+compressibility         = 4.5e-5               ; Isothermal compressibility of water, bar^-1
+ref_p                   = 1.0                  ; Reference pressure, in bar
+;
+constraints             = h-bonds              ; Bonds involving H are constrained
+constraint_algorithm    = LINCS                ; Holonomic constraints
+;
+nstcomm                 = 100                  ; Frequency for center of mass motion removal
+comm_mode               = linear               ; Remove center of mass translational velocity
+comm_grps               = Protein Non-Protein  ; Groups for center of mass motion removal
+;
+genvel = yes                                   ; Velocity generation is on

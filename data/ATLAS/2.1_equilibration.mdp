@@ -1,0 +1,37 @@
+; NVT equilibration (Pressure change) 
+define                  = -DPOSRES             ; Position restrain the protein
+integrator              = md                   ; Leap-frog integrator
+dt                      = 0.001                ; 1 fs
+nsteps                  = 200000               ; 1 * 200000 = 200 ps
+nstxout                 = 5000                 ; Save coordinates every 5000 steps (5.0 ps)
+nstvout                 = 5000                 ; Save velocities every 5000 steps (5.0 ps)
+nstfout                 = 5000                 ; Save forces every 5000 steps (5.0 ps)
+nstcalcenergy           = 100                  ; Calculate the energies every 100 steps
+nstenergy               = 1000                 ; Save energies every 1.0 ps
+nstlog                  = 1000                 ; Update log file every 1.0 ps
+;
+cutoff-scheme           = Verlet               ; Buffered neighbor searching
+nstlist                 = 20                   ; 20 fs, largely irrelevant with Verlet
+rlist                   = 1.2                  ; Cut-off distance for the short-range neighbor list (in nm)
+vdwtype                 = Cut-off              ; Plain cut-off with pair list radius rlist and VdW cut-off rvdw, where rlist >= rvdw
+vdw-modifier            = Force-switch         ; Smoothly switches the forces to zero between rvdw-switch and rvdw
+rvdw_switch             = 1.0                  ; Where to start switching the LJ force and possibly the potential, only relevant when force or potential switching is used
+rvdw                    = 1.2                  ; Short-range Van der Waals cutoff (in nm)
+coulombtype             = pme                  ; Particle Mesh Ewald for long-range electrostatics
+rcoulomb                = 1.2                  ; Short-range electrostatic cutoff (in nm)
+; Temperature coupling is on
+tcoupl                  = Nose-Hoover          ; Thermostat
+tc_grps                 = Protein Non-Protein  ; Two coupling groups - more accurate
+tau_t                   = 1.0 1.0              ; Time constant, in ps
+ref_t                   = 300 300              ; Reference temperature, one for each group, in K
+;
+constraints             = h-bonds              ; Bonds involving H are constrained
+constraint_algorithm    = LINCS                ; Holonomic constraints 
+;
+nstcomm                 = 100                  ; Frequency for center of mass motion removal
+comm_mode               = linear               ; Remove center of mass translational velocity
+comm_grps               = Protein Non-Protein  ; Groups for center of mass motion removal
+;
+gen-vel                 = yes                  ; Assign velocities from Maxwell distribution
+gen-temp                = 300                  ; Temperature for Maxwell distribution
+gen-seed                = -1                   ; Generate a pseudo random seed

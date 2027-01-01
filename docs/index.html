@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPARC-MD · Physically Aware Post-Training for Diffusion-Based Protein Dynamics</title>
+<link rel="stylesheet" href="style.css?v=26">
+<header id="top">
+<div class="hero">
+<h1>Physically Aware Post-Training for Diffusion-Based Protein Dynamics</h1>
+<p class="blurb">We present <b>S</b>hort <b>P</b>hysically-<b>A</b>ware <b>R</b>ollout <b>C</b>orrections for <b>M</b>olecular <b>D</b>ynamics (SPARC-MD), an all-atom autoregressive diffusion MD model trained on a novel post-training method using short rollouts that mitigates error accumulation and enforces local physical constraints. We demonstrate that SPARC-MD achieves state-of-the-art performance on the ATLAS benchmark and reduces energy instability.</p>
+<div class="authors"><span>Haolin Cong</span> <span>Kevin Han</span> <span>Xiaoyu Wu</span> <span>Niloofar Mireshghallah</span></div>
+Carnegie Mellon University
+<div class="actions">
+<a href="https://github.com/HC24701806/sparcmd" aria-label="SPARC-MD on GitHub"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75C5.787.75.75 5.787.75 12c0 4.971 3.223 9.188 7.693 10.676.562.103.768-.244.768-.542 0-.267-.01-.974-.015-1.912-3.13.68-3.791-1.51-3.791-1.51-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.077-.685.077-.685 1.13.08 1.724 1.16 1.724 1.16 1.005 1.72 2.637 1.223 3.28.935.102-.727.393-1.223.715-1.504-2.499-.284-5.126-1.25-5.126-5.56 0-1.229.44-2.234 1.159-3.02-.116-.285-.502-1.429.11-2.979 0 0 .945-.303 3.094 1.154A10.77 10.77 0 0 1 12 6.188c.956.004 1.918.129 2.816.379 2.147-1.457 3.09-1.154 3.09-1.154.614 1.55.228 2.694.112 2.98.72.785 1.157 1.79 1.157 3.019 0 4.321-2.632 5.273-5.139 5.552.404.35.764 1.035.764 2.086 0 1.506-.013 2.72-.013 3.09 0 .3.203.65.774.54C20.03 21.185 23.25 16.97 23.25 12 23.25 5.787 18.213.75 12 .75Z"/></svg>GitHub</a>
+<a href="https://arxiv.org/abs/2612.46024v1"><svg width="17" aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 1h9l5 5v15H3zM12 1v6h5M6 11h8m-8 4h8"/></svg>arXiv</a>
+<a href="https://huggingface.co/hc06/sparcmd"><img src="hugging-face.svg" width="24" height="24" alt="" style="width:24px">Hugging Face</a>
+</div>
+</div>
+</header>
+<main>
+<video class="paper-video" controls playsinline preload="metadata" width="1920" height="1080"
+       data-src="sparc-md.mp4"
+       aria-label="SPARC-MD in 45 seconds, a silent explanation with on-screen text">
+  <a href="sparc-md.mp4">Download the 45-second SPARC-MD video</a>
+</video>
+<noscript><a href="sparc-md.mp4">Open the 45-second SPARC-MD video</a></noscript>
+<script src="paper-video.js" defer></script>
+<section id="trajectory-comparison" aria-labelledby="trajectory-title">
+  <h2 id="trajectory-title">Trajectory Viewer</h2>
+  <p class="trajectory-intro">Explore the evolution of different proteins simulated by SPARC-MD, SPARC-MD-Base (SPARC-MD without post-training), BioKinema, and ConfRover. Scrub the timeline to compare changes in total energy relative to the first energy sample (1 ns) and the cumulative number of energy outliers in the first replicate.</p>
+  <div class="system-picker">
+
+    <div class="system-navigation">
+      <button type="button" data-scroll="-1" aria-label="Scroll systems left">‹</button>
+      <div class="system-options" role="group" aria-label="Select a system">
+      <button type="button" data-system="6gus_A" aria-pressed="true">6gus_A</button>
+      <button type="button" data-system="6h49_A" aria-pressed="false">6h49_A</button>
+      <button type="button" data-system="6in7_A" aria-pressed="false">6in7_A</button>
+      <button type="button" data-system="6l34_A" aria-pressed="false">6l34_A</button>
+      <button type="button" data-system="6okd_C" aria-pressed="false">6okd_C</button>
+      <button type="button" data-system="6ono_C" aria-pressed="false">6ono_C</button>
+      <button type="button" data-system="6rwt_A" aria-pressed="false">6rwt_A</button>
+      <button type="button" data-system="6uof_A" aria-pressed="false">6uof_A</button>
+      <button type="button" data-system="6xb3_H" aria-pressed="false">6xb3_H</button>
+      <button type="button" data-system="6yhu_B" aria-pressed="false">6yhu_B</button>
+      <button type="button" data-system="7bwf_B" aria-pressed="false">7bwf_B</button>
+      <button type="button" data-system="7k7p_B" aria-pressed="false">7k7p_B</button>
+      <button type="button" data-system="7lp1_A" aria-pressed="false">7lp1_A</button>
+      <button type="button" data-system="7p46_A" aria-pressed="false">7p46_A</button>
+      <button type="button" data-system="7rm7_A" aria-pressed="false">7rm7_A</button>
+      <button type="button" data-system="7s86_A" aria-pressed="false">7s86_A</button>
+      </div>
+      <button type="button" data-scroll="1" aria-label="Scroll systems right">›</button>
+    </div>
+  </div>
+  <div class="trajectory-viewer">
+    <p id="trajectory-status" role="status" class="trajectory-status"></p>
+    <div class="trajectory-layout">
+      <div class="trajectory-grid">
+        <figure>
+          <figcaption>SPARC-MD-Base</figcaption>
+          <video data-model="atlas_base" muted playsinline preload="auto"
+                 aria-label="SPARC-MD-Base trajectory for 6OKD chain C"></video>
+
+        </figure>
+        <figure>
+          <figcaption>SPARC-MD</figcaption>
+          <video data-model="atlas_c8_p8" muted playsinline preload="auto"
+                 aria-label="SPARC-MD trajectory for 6OKD chain C"></video>
+
+        </figure>
+        <figure>
+          <figcaption>BioKinema</figcaption>
+          <video data-model="BioKinema_ref" muted playsinline preload="auto"
+                 aria-label="BioKinema trajectory for 6OKD chain C"></video>
+
+        </figure>
+        <figure>
+          <figcaption>ConfRover</figcaption>
+          <video data-model="ConfRover_ref" muted playsinline preload="auto"
+                 aria-label="ConfRover trajectory for 6OKD chain C"></video>
+
+        </figure>
+      </div>
+      <div class="trajectory-totals">
+        <div class="trajectory-total energy-panel">
+          <h3>ΔE Over Time</h3>
+          <svg id="energy-plot" viewBox="0 0 300 218" preserveAspectRatio="none" role="img" aria-label="Change in smoothed total energy since 1 ns in kJ/mol, with a dashed MD reference"></svg>
+          <div class="energy-key">
+            <span data-model="atlas_base">SPARC-MD-Base</span>
+            <span data-model="atlas_c8_p8">SPARC-MD</span>
+            <span data-model="BioKinema_ref">BioKinema</span>
+            <span data-model="ConfRover_ref">ConfRover</span>
+            <span class="md-key">MD</span>
+          </div>
+          <small>Smoothed</small>
+        </div>
+        <div class="trajectory-total">
+          <h3>Cumulative Energy Outliers</h3>
+          <div class="trajectory-bars">
+            <div class="trajectory-bar-row" data-model="atlas_base">
+              <output>0</output>
+              <div class="trajectory-bar-track" aria-hidden="true"><div class="trajectory-bar"></div></div>
+              <span>SPARC-MD-Base</span>
+            </div>
+            <div class="trajectory-bar-row" data-model="atlas_c8_p8">
+              <output>0</output>
+              <div class="trajectory-bar-track" aria-hidden="true"><div class="trajectory-bar"></div></div>
+              <span>SPARC-MD</span>
+            </div>
+            <div class="trajectory-bar-row" data-model="BioKinema_ref">
+              <output>0</output>
+              <div class="trajectory-bar-track" aria-hidden="true"><div class="trajectory-bar"></div></div>
+              <span>BioKinema</span>
+            </div>
+            <div class="trajectory-bar-row" data-model="ConfRover_ref">
+              <output>0</output>
+              <div class="trajectory-bar-track" aria-hidden="true"><div class="trajectory-bar"></div></div>
+              <span>ConfRover</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="trajectory-legend">
+      <span class="bond-key">Heavy-atom bond break</span>
+      <span class="clash-key">Heavy-atom steric clash</span>
+    </div>
+    <div class="trajectory-controls">
+      <button id="trajectory-play" type="button" disabled>Play</button>
+      <label class="trajectory-time"><span>Simulation Time</span>
+        <input id="trajectory-slider" type="range" min="0" max="100" step="1" value="0"
+               aria-valuetext="0 ns" disabled>
+      </label>
+      <output id="trajectory-clock" for="trajectory-slider">0 ns</output>
+    </div>
+    <p id="trajectory-error" hidden>The trajectory videos could not be loaded.</p>
+  </div>
+  <p class="outlier-note">We flag an energy outlier when the unsmoothed energy differs from its centered 11-frame median by more than four times the trajectory’s scaled median absolute deviation (1.4826 × the median absolute difference from that local median).</p>
+</section>
+<section id="abstract">
+<h2>Abstract</h2>
+<p>Molecular dynamics (MD) has been proven to be an effective tool for simulating protein ensembles, kinetics, and state transitions. Inspired by the autoregressive nature of classical MD, autoregressive diffusion models have been proposed to offer significant speedups for simulating microsecond-scale protein dynamics. Unfortunately, they also suffer from error accumulation and structural degradation over time. To address this, we introduce SPARC-MD, a state-of-the-art, all-atom MD diffusion model trained with a novel physically aware post-training method. Our method (1) mitigates autoregressive error accumulation by simulating inference-style errors with short rollouts and (2) enforces local geometric constraints by backpropagating a physical loss gradient through the denoising steps of the inference sampler. SPARC-MD achieves state-of-the-art performance on the ATLAS benchmark with substantial improvements in protein flexibility and distributional accuracy. Our method also decreases the magnitude of energy fluctuations by 70% and drift by 67% compared to baseline methods while increasing the fraction of locally structurally valid states by 2.13×. All in all, SPARC-MD efficiently generates protein trajectories that reproduce ensemble characteristics and satisfy local structural constraints, thus taking an important step towards biologically accurate diffusion MD.</p>
+</section>
+<section id="overview">
+<a class="diagram" href="training.svg" aria-label="Open the training diagram at full size"><img src="training.svg" alt="Teacher forcing and rollout-based post-training, with gradients from the physical loss passing through selected denoising steps."></a>
+<p class="caption"><b>Figure 1a. SPARC-MD Overview.</b> The model is pretrained using teacher forcing, then post-trained on synthetic context generated with short rollouts. We add physical awareness by applying a physical loss on the rollout itself and backpropagating gradients using unfrozen denoising steps.</p>
+</section>
+<section id="method">
+<h2>Methods</h2>
+<p>We pretrain the model with teacher forcing to denoise blocks of future frames conditioned on clean context frames. During post-training, the model autoregressively denoises partially noised reference frames in short rollouts to generate synthetic context simulating inference-style errors. We use this synthetic context in place of clean history when training the model to predict future frames with the EDM loss. We also apply a physical loss to the rollout itself to penalize steric clashes and bond length distortions. To limit memory use, we unfreeze one denoising step whose starting noise level is below 1 and use it to backpropagate the physical loss.</p>
+</section>
+<section id="results" aria-labelledby="results-title">
+<h2 id="results-title">Results</h2>
+<section class="result-item" aria-labelledby="table-1-caption">
+<p class="caption" id="table-1-caption"><b>Table 1. Results on ATLAS.</b> Performance of protein MD and ensemble generation models on the ATLAS test set. SPARC-MD benchmark samples are generated via 3 independent replicates per system, each 100 ns long at 1 ns intervals. SPARC-MD-Base was only trained on teacher forcing. SPARC-MD-EDM was also post-trained, but only with self-generated rollouts. SPARC-MD (Default) was post-trained on both self-generated rollouts and the physical training component. Best result for each metric is <strong>bolded.</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results on ATLAS">
+<table><thead><tr><th rowspan="2">Metric</th><th rowspan="2">ConfRover</th><th rowspan="2">STAR-MD</th><th rowspan="2">BioMD</th><th rowspan="2">BioKinema</th><th rowspan="2">ATMOS</th><th rowspan="2">BioEmu2</th><th rowspan="2">OriDynamics</th><th colspan="3">SPARC-MD</th></tr><tr><th>Base</th><th>EDM</th><th>Default</th></tr></thead><tbody>
+<tr><th scope="row">Pairwise RMSD r ↑</th><td>0.51</td><td>0.52</td><td>0.70</td><td>0.80</td><td>0.76</td><td>0.73</td><td>0.83</td><td>0.86</td><td>0.88</td><td><strong>0.89</strong></td></tr>
+<tr><th scope="row">Global RMSF r ↑</th><td>0.64</td><td>0.56</td><td>0.76</td><td>0.82</td><td>0.78</td><td>0.82</td><td>0.86</td><td>0.84</td><td>0.85</td><td><strong>0.88</strong></td></tr>
+<tr><th scope="row">Per-target RMSF r ↑</th><td>0.85</td><td>0.86</td><td>0.91</td><td>0.90</td><td>0.88</td><td>0.88</td><td>0.86</td><td>0.91</td><td>0.91</td><td><strong>0.92</strong></td></tr>
+<tr><th scope="row">Root Mean W2 Dist. ↓</th><td>2.66</td><td>2.85</td><td>2.19</td><td>2.25</td><td>2.25</td><td>2.47</td><td>2.37</td><td>1.99</td><td><strong>1.97</strong></td><td><strong>1.97</strong></td></tr>
+<tr><th scope="row">↳ Trans. contrib. ↓</th><td>—</td><td>—</td><td>1.89</td><td>1.91</td><td>1.83</td><td>2.20</td><td>1.89</td><td>1.67</td><td>1.63</td><td><strong>1.62</strong></td></tr>
+<tr><th scope="row">↳ Var. contrib. ↓</th><td>—</td><td>—</td><td>1.10</td><td>1.02</td><td>1.18</td><td>1.13</td><td>1.22</td><td><strong>0.97</strong></td><td>0.98</td><td>0.98</td></tr>
+<tr><th scope="row">MD PCA W2 Dist. ↓</th><td>1.47</td><td>1.50</td><td>1.24</td><td>1.33</td><td>1.31</td><td>1.51</td><td>1.35</td><td>1.24</td><td>1.14</td><td><strong>1.12</strong></td></tr>
+<tr><th scope="row">Joint PCA W2 Dist. ↓</th><td>2.23</td><td>2.33</td><td>1.82</td><td>1.82</td><td>1.88</td><td>2.18</td><td>1.88</td><td>1.59</td><td>1.49</td><td><strong>1.46</strong></td></tr>
+<tr><th scope="row">Weak Contacts J ↑</th><td>0.62</td><td>0.52</td><td>0.61</td><td>0.59</td><td>0.54</td><td>0.59</td><td>0.55</td><td><strong>0.66</strong></td><td><strong>0.66</strong></td><td><strong>0.66</strong></td></tr>
+<tr><th scope="row">Transient Contacts J ↑</th><td>0.37</td><td>0.37</td><td>0.46</td><td>0.41</td><td>0.37</td><td>0.42</td><td>0.32</td><td>0.46</td><td><strong>0.48</strong></td><td><strong>0.48</strong></td></tr>
+<tr><th scope="row">Exposed Residue J ↑</th><td>0.66</td><td>0.57</td><td>0.70</td><td>0.62</td><td>0.62</td><td>0.63</td><td>0.60</td><td>0.70</td><td><strong>0.71</strong></td><td><strong>0.71</strong></td></tr>
+<tr><th scope="row">Exposed MI Matrix ρ ↑</th><td>0.32</td><td>0.24</td><td><strong>0.34</strong></td><td>0.32</td><td>0.22</td><td>0.28</td><td>0.24</td><td><strong>0.34</strong></td><td><strong>0.34</strong></td><td><strong>0.34</strong></td></tr>
+<tr><th scope="row">Cα Autocorrelation r ↑</th><td>0.26</td><td>—</td><td>—</td><td>0.11</td><td>0.20</td><td>0.21</td><td>—</td><td>0.46</td><td>0.39</td><td><strong>0.48</strong></td></tr>
+<tr><th scope="row">VAMP-2 r ↑</th><td>0.52</td><td>—</td><td>—</td><td>0.45</td><td>0.38</td><td><strong>0.64</strong></td><td>—</td><td>0.56</td><td>0.61</td><td>0.59</td></tr></tbody></table>
+</div>
+</section>
+<section class="result-item" aria-labelledby="table-2-caption">
+<p class="caption" id="table-2-caption"><b>Table 2. Overview of physical consistency metrics.</b> Performance of protein MD models evaluated on a randomly sampled subset of 16 systems from the ATLAS test set. For each system, we generated three replicates of length 100 ns at 1 ns intervals. All results are means across all replicates and systems. Ground-truth MD values are shaded. For each reported metric, closer results to MD are better. Best result for each metric is <strong>bolded.</strong></p>
+<div class="scroll physical" tabindex="0" role="region" aria-label="Physical consistency results">
+<table><thead><tr><th rowspan="2">Metric</th><th rowspan="2">MD</th><th rowspan="2">ConfRover</th><th rowspan="2">BioKinema</th><th colspan="3">SPARC-MD</th></tr><tr><th>Base</th><th>EDM</th><th>Default</th></tr></thead><tbody>
+<tr><th scope="row">Energy MAD (kJ/mol)</th><td>90.53</td><td>1.78 × 10⁸</td><td>1386.08</td><td>9621.13</td><td>4255.39</td><td><strong>409.54</strong></td></tr>
+<tr><th scope="row">Energy Drift (kJ/mol)</th><td>98.64</td><td>2.81 × 10⁹</td><td>1584.74</td><td>78196.38</td><td>7794.82</td><td><strong>523.79</strong></td></tr>
+<tr><th scope="row">Energy Outliers (%)</th><td>0.23</td><td>30.56</td><td>14.52</td><td>21.52</td><td>17.23</td><td><strong>5.12</strong></td></tr>
+<tr><th scope="row">Clashscore</th><td>0.67</td><td>70.72</td><td>14.78</td><td>30.38</td><td>26.14</td><td><strong>12.41</strong></td></tr>
+<tr><th scope="row">Thermal Bond Length Outliers (%)</th><td>0.003</td><td>2.56</td><td><strong>0.06</strong></td><td>0.55</td><td>0.41</td><td><strong>0.06</strong></td></tr>
+<tr><th scope="row">Local State Validity (%)</th><td>100.00</td><td>0.17</td><td>32.33</td><td>14.71</td><td>19.50</td><td><strong>69.02</strong></td></tr></tbody></table>
+</div>
+</section>
+<section id="validity" class="result-item" aria-labelledby="figure-3-caption">
+<p class="caption" id="figure-3-caption"><b>Figure 3. Local state validity over time.</b> Mean local state validity over 1 µs trajectories across 16 ATLAS systems for SPARC-MD and its variants. Lines and hover markers show trailing 20 ns moving averages. Bands show the standard deviation of the frame-wise validity percentage within each window. Simulating inference-time errors reduces structural degradation over time, while the physical training component substantially improves local state validity.</p>
+<div class="plots">
+<div class="plot"><object type="image/svg+xml" data-duration-ns="1000" data="1us.svg?v=3" aria-label="Local state validity through one microsecond"></object></div>
+<div class="plot-legend">
+  <span style="--curve:#1f77b4">SPARC-MD-Base</span>
+  <span style="--curve:#d99a00">SPARC-MD-EDM</span>
+  <span style="--curve:#2ca02c">SPARC-MD</span>
+</div>
+</div>
+<button id="replay" hidden>↻ &nbsp; Replay curves</button>
+</section>
+<section id="conformational-coverage" class="result-item" aria-labelledby="pc-caption">
+  <p class="caption" id="pc-caption"><b>Conformational coverage plots.</b> States sampled across three generated replicates are projected onto the first two principal components of the MD ensemble (gray). SPARC-MD demonstrates high conformational diversity and encounters fewer out-of-distribution states.</p>
+  <div class="system-picker">
+
+    <div class="system-navigation">
+      <div class="system-options" role="group" aria-label="Select a system">
+        <button type="button" data-system="6in7_A" aria-pressed="true">6in7_A</button>
+        <button type="button" data-system="6l34_A" aria-pressed="false">6l34_A</button>
+        <button type="button" data-system="6uof_A" aria-pressed="false">6uof_A</button>
+        <button type="button" data-system="6xb3_H" aria-pressed="false">6xb3_H</button>
+        <button type="button" data-system="7p46_A" aria-pressed="false">7p46_A</button>
+        <button type="button" data-system="7s86_A" aria-pressed="false">7s86_A</button>
+      </div>
+    </div>
+  </div>
+  <a class="diagram pc-diagram" href="pc/6in7_A.svg?v=3">
+    <img src="pc/6in7_A.svg?v=3" width="648" height="582" decoding="async" loading="lazy"
+         alt="Principal component plots for 6in7_A comparing SPARC-MD-EDM, SPARC-MD, BioKinema, and ConfRover with reference MD." aria-describedby="pc-caption">
+  </a>
+</section>
+</section>
+<section class="citation" aria-labelledby="citation-title">
+<h2 id="citation-title">Citation</h2>
+<div class="citation-code">
+<button id="copy-bibtex" type="button" hidden>Copy</button>
+<pre><code id="bibtex">@misc{cong2026physicallyawareposttrainingdiffusionbased,
+      title={Physically Aware Post-Training for Diffusion-Based Protein Dynamics},
+      author={Haolin Cong and Kevin Han and Xiaoyu Wu and Niloofar Mireshghallah},
+      year={2026},
+      eprint={2612.46024},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2612.46024},
+}</code></pre>
+</div>
+</section>
+</main>
+<script>
+const copyBibtex = document.querySelector('#copy-bibtex')
+if (navigator.clipboard?.writeText) {
+  copyBibtex.hidden = false
+  copyBibtex.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector('#bibtex').textContent)
+      copyBibtex.textContent = 'Copied'
+    } catch {
+      copyBibtex.textContent = 'Copy failed'
+    }
+  })
+}
+
+const replay = document.querySelector('#replay')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+function draw(chart) {
+  const mask = chart.contentDocument.querySelector('#reveal rect')
+  if (!mask) return
+  mask.getAnimations().forEach(animation => animation.cancel())
+  mask.style.transformOrigin = '64px 0'
+  mask.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], 2300)
+}
+function enablePlotReadout(chart) {
+  const plot = chart.contentDocument
+  const svg = plot.documentElement
+  const curves = [...plot.querySelectorAll('g[clip-path="url(#reveal)"] path[stroke]')]
+  const points = curves.map(curve => [...curve.getAttribute('d').matchAll(/[ML] ([\d.]+) ([\d.]+)/g)]
+    .map(([, x, y]) => ({x: Number(x), y: Number(y)})))
+  const names = Array.from(document.querySelectorAll('.plot-legend span'), label => label.textContent)
+  const duration = Number(chart.dataset.durationNs)
+  const first = 65.124119
+  const last = 378.482995
+  const zero = 82.153598
+  const hundred = 275.921178
+  const readout = document.createElement('output')
+  readout.className = 'plot-readout'
+  readout.hidden = true
+  const timestamp = document.createElement('b')
+  const note = document.createElement('small')
+  note.textContent = '20 ns moving average'
+  const rows = curves.map((curve, index) => {
+    const row = document.createElement('div')
+    row.className = 'plot-row'
+    row.style.setProperty('--curve', curve.getAttribute('stroke'))
+    row.append(names[index], document.createElement('span'))
+    return row
+  })
+  readout.append(timestamp, note)
+  chart.after(readout)
+
+  function svgElement(tag, attributes) {
+    const element = plot.createElementNS(svg.namespaceURI, tag)
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+    return element
+  }
+
+  const hover = svgElement('g', {
+    class: 'plot-hover',
+    transform: curves[0].getAttribute('transform'),
+    'pointer-events': 'none',
+    visibility: 'hidden'
+  })
+  const guide = svgElement('line', {y1: zero, y2: hundred, stroke: '#8494a8', 'stroke-width': 1})
+  const markers = curves.map(curve => svgElement('circle', {
+    r: 3.3,
+    fill: curve.getAttribute('stroke'),
+    stroke: 'white',
+    'stroke-width': 1
+  }))
+  hover.append(guide, ...markers)
+  svg.append(hover)
+
+  svg.addEventListener('pointermove', event => {
+    const position = new DOMPoint(event.clientX, event.clientY)
+      .matrixTransform(curves[0].getScreenCTM().inverse())
+    const time = Math.round(duration * (position.x - first) / (last - first))
+    const x = first + (last - first) * time / duration
+    readout.hidden = time < 1 || time > duration || position.y < zero || position.y > hundred
+    hover.setAttribute('visibility', readout.hidden ? 'hidden' : 'visible')
+    if (readout.hidden) return
+    plot.querySelector('#reveal rect').getAnimations().forEach(animation => animation.finish())
+    guide.setAttribute('x1', x)
+    guide.setAttribute('x2', x)
+    const values = points.map((series, index) => {
+      const next = series.findIndex(point => point.x >= x)
+      const right = series[next < 0 ? series.length - 1 : next]
+      const left = series[Math.max(0, next < 0 ? series.length - 1 : next - 1)]
+      const y = left.x === right.x ? left.y : left.y + (right.y - left.y) * (x - left.x) / (right.x - left.x)
+      markers[index].setAttribute('cx', x)
+      markers[index].setAttribute('cy', y)
+      const value = 100 * (y - zero) / (hundred - zero)
+      const row = rows[index]
+      row.lastElementChild.textContent = value.toFixed(1) + '%'
+      return {row, value}
+    })
+    timestamp.textContent = time + ' ns'
+    values.sort((a, b) => b.value - a.value)
+    readout.append(...values.map(entry => entry.row))
+
+    const guideX = guide.getBoundingClientRect().left
+    const width = readout.offsetWidth
+    const limit = chart.clientWidth - width
+    const left = guideX + 10 <= limit ? guideX + 10 : guideX - width - 10
+    readout.style.left = Math.max(0, Math.min(left, limit)) + 'px'
+  })
+  svg.addEventListener('pointerleave', () => {
+    readout.hidden = true
+    hover.setAttribute('visibility', 'hidden')
+  })
+}
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    if (!reduced.matches) draw(entry.target)
+    observer.unobserve(entry.target)
+  }
+})
+window.addEventListener('load', () => {
+  const charts = document.querySelectorAll('object')
+  charts.forEach(chart => {
+    observer.observe(chart)
+    if (chart.contentDocument?.querySelector('#reveal')) enablePlotReadout(chart)
+  })
+  replay.hidden = false
+  replay.onclick = () => charts.forEach(draw)
+})
+</script>
+<script src="trajectories/viewer.js?v=18" defer></script>
+<script src="pc/viewer.js?v=4" defer></script>
+</html>

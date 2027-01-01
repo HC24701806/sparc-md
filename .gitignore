@@ -1,0 +1,25 @@
+*.pt
+
+phys/
+/metrics/
+test_results/
+outputs/
+output_encode/
+*.log
+*.out
+
+*.png
+*.pdf
+.claude/
+AGENTS.md
+CLAUDE.md
+noise_schedule.txt
+
+# Local metadata, caches, and partial embedding writes
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.pt.tmp
+/test_data/
